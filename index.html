@@ -24,7 +24,7 @@
 </head>
 <body class="bg-white text-zinc-900 h-screen flex flex-col overflow-hidden">
 
-    <!-- Global Navigation Bar -->
+    <!-- Global Navigation Bar (3D Mapping 버튼 삭제됨) -->
     <header class="h-16 border-b border-zinc-200 bg-white/90 backdrop-blur-md px-8 flex items-center justify-between z-50 shrink-0">
         <div class="flex items-center gap-3 cursor-pointer" onclick="switchPage('home')">
             <span class="w-3 h-3 rounded-full bg-zinc-900"></span>
@@ -33,7 +33,6 @@
         <nav class="flex items-center gap-1 sm:gap-6 text-sm font-medium text-zinc-600">
             <button onclick="switchPage('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-lg text-zinc-900 font-semibold transition">Home</button>
             <button onclick="switchPage('material')" id="nav-material" class="nav-btn px-3 py-1.5 rounded-lg hover:text-zinc-900 transition">Material</button>
-            <button onclick="switchPage('mapping')" id="nav-mapping" class="nav-btn px-3 py-1.5 rounded-lg hover:text-zinc-900 transition">3D Mapping</button>
             <button onclick="switchPage('exhibition')" id="nav-exhibition" class="nav-btn px-3 py-1.5 rounded-lg hover:text-zinc-900 transition">Exhibition</button>
             <button onclick="switchPage('interior')" id="nav-interior" class="nav-btn px-3 py-1.5 rounded-lg hover:text-zinc-900 transition">Interior</button>
         </nav>
@@ -49,10 +48,11 @@
                 <span class="inline-block px-3 py-1 rounded-full bg-zinc-100 text-zinc-600 text-xs font-semibold uppercase tracking-wider">Architectural Design Archive</span>
                 <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-zinc-900">공간과 재질을 기록하고,<br>시뮬레이션하다.</h1>
                 <p class="text-zinc-500 text-sm sm:text-base leading-relaxed">
-                    재질 라이브러리 탐색부터 3D 공간 매핑, 커스텀 인테리어와 전시 아카이빙까지 당신만의 디자인 워크플로우를 경험하세요.
+                    재질 라이브러리 탐색, 커스텀 인테리어와 전시 아카이빙까지 당신만의 디자인 워크플로우를 경험하세요.
                 </p>
                 <div class="pt-4 flex items-center justify-center gap-4">
-                    <button onclick="switchPage('mapping')" class="px-6 py-3 bg-zinc-900 text-white text-sm font-semibold rounded-xl hover:bg-zinc-800 transition shadow-lg shadow-zinc-900/10">3D 매핑 시작하기</button>
+                    <!-- 💡 '3D 매핑 시작하기' -> '인테리어 시작하기'로 변경 및 interior 페이지로 연결 -->
+                    <button onclick="switchPage('interior')" class="px-6 py-3 bg-zinc-900 text-white text-sm font-semibold rounded-xl hover:bg-zinc-800 transition shadow-lg shadow-zinc-900/10">인테리어 시작하기</button>
                     <button onclick="switchPage('material')" class="px-6 py-3 bg-zinc-100 text-zinc-900 text-sm font-semibold rounded-xl hover:bg-zinc-200 transition">재질 라이브러리 보기</button>
                 </div>
             </div>
@@ -114,35 +114,7 @@
             </div>
         </section>
 
-        <!-- 3. 3D MAPPING PAGE -->
-        <section id="page-mapping" class="page absolute inset-0 hidden flex z-20 bg-zinc-50">
-            <aside class="w-80 bg-white border-r border-zinc-200 flex flex-col z-10 shadow-sm">
-                <div class="p-6 border-b border-zinc-200">
-                    <h2 class="text-lg font-bold text-zinc-900">3D Space Mapping</h2>
-                    <p class="text-xs text-zinc-500 mt-1">공간 요소별로 재질을 선택하여 조합을 확인하세요.</p>
-                </div>
-                <div class="p-4 border-b border-zinc-100 bg-zinc-50/50">
-                    <label class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">적용할 면 선택</label>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button onclick="setMappingTarget('wall')" id="map-btn-wall" class="map-surface-btn py-2 text-xs font-medium rounded-lg bg-zinc-900 text-white transition">벽체</button>
-                        <button onclick="setMappingTarget('floor')" id="map-btn-floor" class="map-surface-btn py-2 text-xs font-medium rounded-lg bg-zinc-200 text-zinc-700 hover:bg-zinc-300 transition">바닥</button>
-                        <button onclick="setMappingTarget('accent')" id="map-btn-accent" class="map-surface-btn py-2 text-xs font-medium rounded-lg bg-zinc-200 text-zinc-700 hover:bg-zinc-300 transition">포인트</button>
-                    </div>
-                </div>
-                <div class="flex-1 overflow-y-auto p-4 space-y-3">
-                    <label class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider">재질 팔레트</label>
-                    <div class="grid grid-cols-2 gap-3" id="mapping-material-grid"></div>
-                </div>
-            </aside>
-            <div class="flex-1 relative bg-zinc-950">
-                <div class="absolute top-4 left-4 z-10 bg-zinc-900/80 backdrop-blur-md px-4 py-2 rounded-xl border border-zinc-800 text-xs text-zinc-400">
-                    <span>💡 마우스 드래그: 공간 회전</span>
-                </div>
-                <div id="mapping-canvas-container" class="w-full h-full cursor-grab"></div>
-            </div>
-        </section>
-
-        <!-- 4. EXHIBITION PAGE -->
+        <!-- 3. EXHIBITION PAGE -->
         <section id="page-exhibition" class="page absolute inset-0 hidden flex-col overflow-y-auto p-8 z-20 bg-zinc-50">
             <div class="max-w-6xl mx-auto w-full space-y-8">
                 <div class="flex items-center justify-between">
@@ -169,7 +141,7 @@
             </div>
         </section>
 
-        <!-- 5. INTERIOR PAGE -->
+        <!-- 4. INTERIOR PAGE -->
         <section id="page-interior" class="page absolute inset-0 hidden flex z-20 bg-zinc-50">
             <aside class="w-80 bg-white border-r border-zinc-200 flex flex-col z-10 shadow-sm shrink-0">
                 <div class="p-6 border-b border-zinc-200">
@@ -238,11 +210,10 @@
                         </div>
                     </div>
 
-                    <!-- 💡 새로운 7종 에셋 및 기존 가구 라이브러리 추가 섹션 -->
+                    <!-- 💡 가구 라이브러리 추가 섹션 (기존 + 7종 에셋) -->
                     <div>
                         <label class="block text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2">가구 에셋 라이브러리</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <!-- 기존 가구 -->
                             <button onclick="addFurnitureAsset('SIDETABLE.glb', 'Side Table')" class="p-2.5 bg-zinc-50 border border-zinc-200 hover:border-zinc-900 rounded-xl text-left transition group">
                                 <div class="text-xs font-bold text-zinc-900 group-hover:text-amber-600">🪑 Side Table</div>
                                 <div class="text-[10px] text-zinc-400 mt-0.5">사이드 테이블</div>
@@ -259,8 +230,6 @@
                                 <div class="text-xs font-bold text-zinc-900 group-hover:text-amber-600">🛋️ Sofa 02</div>
                                 <div class="text-[10px] text-zinc-400 mt-0.5">라운지 소파</div>
                             </button>
-
-                            <!-- 새로 추가된 7종 가구 에셋 -->
                             <button onclick="addFurnitureAsset('armchair1.glb', 'Armchair 01')" class="p-2.5 bg-zinc-50 border border-zinc-200 hover:border-zinc-900 rounded-xl text-left transition group">
                                 <div class="text-xs font-bold text-zinc-900 group-hover:text-amber-600">💺 Armchair 01</div>
                                 <div class="text-[10px] text-zinc-400 mt-0.5">암체어</div>
@@ -405,7 +374,6 @@
         let isGlobalPBR = true;
 
         let detailAnimId = null;
-        let mapAnimId = null;
         let intAnimId = null;
 
         function toggleGlobalPBR() {
@@ -427,10 +395,6 @@
             if (currentActivePage === 'material' && pageId !== 'material') {
                 if (detailAnimId) cancelAnimationFrame(detailAnimId);
                 disposeDetailViewer();
-            }
-            if (currentActivePage === 'mapping' && pageId !== 'mapping') {
-                if (mapAnimId) cancelAnimationFrame(mapAnimId);
-                disposeMappingViewer();
             }
             if (currentActivePage === 'interior' && pageId !== 'interior') {
                 if (intAnimId) cancelAnimationFrame(intAnimId);
@@ -457,7 +421,6 @@
             const activeNav = document.getElementById(`nav-${pageId}`);
             if(activeNav) activeNav.className = 'nav-btn px-3 py-1.5 rounded-lg text-zinc-900 font-semibold transition bg-zinc-100';
 
-            if (pageId === 'mapping') initMapping3D();
             if (pageId === 'interior') initInterior3D();
 
             setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 50);
@@ -613,138 +576,7 @@
             }
         }
 
-        // --- 2. 3D Mapping Page ---
-        let mapScene, mapCamera, mapRenderer;
-        let mapFloorMesh, mapBackWallMesh, mapLeftWallMesh, mapAccentMesh;
-        let currentMapTarget = 'wall';
-
-        function initMapping3D() {
-            const container = document.getElementById('mapping-canvas-container');
-            container.innerHTML = '';
-            if (mapAnimId) cancelAnimationFrame(mapAnimId);
-
-            mapScene = new THREE.Scene();
-            mapScene.background = new THREE.Color(0x09090b);
-
-            mapCamera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
-            mapCamera.position.set(6, 4, 7);
-
-            mapRenderer = new THREE.WebGLRenderer({ antialias: true });
-            mapRenderer.setSize(container.clientWidth, container.clientHeight);
-            container.appendChild(mapRenderer.domElement);
-
-            mapScene.add(new THREE.AmbientLight(0xffffff, 0.7));
-            const dir = new THREE.DirectionalLight(0xfff5ea, 1.2);
-            dir.position.set(5, 8, 5);
-            mapScene.add(dir);
-
-            mapFloorMesh = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.MeshStandardMaterial({ color: 0xd4a373, roughness: 0.6 }));
-            mapFloorMesh.rotation.x = -Math.PI / 2;
-            mapScene.add(mapFloorMesh);
-
-            mapBackWallMesh = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.8 }));
-            mapBackWallMesh.position.set(0, 2, -2.5);
-            mapScene.add(mapBackWallMesh);
-
-            mapLeftWallMesh = new THREE.Mesh(new THREE.PlaneGeometry(5, 4), new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.8 }));
-            mapLeftWallMesh.position.set(-2.5, 2, 0);
-            mapLeftWallMesh.rotation.y = Math.PI / 2;
-            mapScene.add(mapLeftWallMesh);
-
-            mapAccentMesh = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3, 0.2), new THREE.MeshStandardMaterial({ color: 0x222225, roughness: 0.2, metalness: 0.9 }));
-            mapAccentMesh.position.set(1.2, 1.5, -1.5);
-            mapScene.add(mapAccentMesh);
-
-            const grid = document.getElementById('mapping-material-grid');
-            grid.innerHTML = '';
-            materialsData.forEach(mat => {
-                const card = document.createElement('div');
-                card.className = 'cursor-pointer bg-zinc-950 border border-zinc-800 rounded-xl p-3 hover:border-amber-500 transition flex flex-col items-center gap-2 text-center';
-                card.onclick = () => applyMappingMaterial(mat);
-
-                const box = document.createElement('div');
-                box.className = 'w-full h-10 rounded-lg border border-zinc-800';
-                box.style.backgroundColor = '#' + mat.color.toString(16).padStart(6, '0');
-
-                const name = document.createElement('span');
-                name.className = 'text-[11px] text-zinc-300 font-medium';
-                name.innerText = mat.name;
-
-                card.appendChild(box);
-                card.appendChild(name);
-                grid.appendChild(card);
-            });
-
-            let isDrag = false, prevMouse = {x:0, y:0};
-            let theta = Math.PI/4, phi = Math.PI/4, radius = 9;
-
-            function updateCam() {
-                mapCamera.position.x = radius * Math.sin(phi) * Math.sin(theta);
-                mapCamera.position.y = radius * Math.cos(phi);
-                mapCamera.position.z = radius * Math.sin(phi) * Math.cos(theta);
-                mapCamera.lookAt(0, 1, 0);
-            }
-            updateCam();
-
-            container.onmousedown = e => { isDrag = true; prevMouse = {x: e.clientX, y: e.clientY}; };
-            window.onmousemove = e => {
-                if(!isDrag || currentActivePage !== 'mapping') return;
-                theta -= (e.clientX - prevMouse.x) * 0.008;
-                phi = Math.max(0.1, Math.min(Math.PI/2 - 0.05, phi - (e.clientY - prevMouse.y) * 0.008));
-                updateCam();
-                prevMouse = {x: e.clientX, y: e.clientY};
-            };
-            window.onmouseup = () => isDrag = false;
-
-            function animateMap() {
-                mapAnimId = requestAnimationFrame(animateMap);
-                mapRenderer.render(mapScene, mapCamera);
-            }
-            animateMap();
-        }
-
-        function disposeMappingViewer() {
-            if (mapRenderer) {
-                mapRenderer.dispose();
-                mapRenderer = null;
-            }
-            mapScene = null;
-        }
-
-        function setMappingTarget(target) {
-            currentMapTarget = target;
-            document.querySelectorAll('.map-surface-btn').forEach(btn => {
-                btn.className = 'map-surface-btn py-2 text-xs font-medium rounded-lg bg-zinc-200 text-zinc-700 hover:bg-zinc-300 transition';
-            });
-            document.getElementById(`map-btn-${target}`).className = 'map-surface-btn py-2 text-xs font-medium rounded-lg bg-zinc-900 text-white transition';
-        }
-
-        function applyMappingMaterial(matData) {
-            let materialOpts = {
-                roughness: matData.roughness,
-                metalness: matData.metalness
-            };
-
-            if (isGlobalPBR && matData.texturePath) {
-                const textureLoader = new THREE.TextureLoader();
-                materialOpts.map = textureLoader.load(matData.texturePath);
-            } else {
-                materialOpts.color = matData.color;
-            }
-
-            const newMat = new THREE.MeshStandardMaterial(materialOpts);
-
-            if(currentMapTarget === 'wall') {
-                mapBackWallMesh.material = newMat;
-                mapLeftWallMesh.material = newMat;
-            } else if(currentMapTarget === 'floor') {
-                mapFloorMesh.material = newMat;
-            } else if(currentMapTarget === 'accent') {
-                mapAccentMesh.material = newMat;
-            }
-        }
-
-        // --- 3. Interior Page ---
+        // --- 2. Interior Page ---
         let intScene, intCamera, intRenderer;
         let glbRoomModel = null;
         let placedFurnitureList = []; 
@@ -1116,7 +948,6 @@
             });
         }
 
-        // 💡 각 에셋별 스케일(크기) 및 바닥 정렬 오프셋 설정 맵
         const furnitureScales = {
             'BED.glb': 1.6,         
             'ROUNDTABLE.glb': 0.5,  
@@ -1173,7 +1004,6 @@
                 const modelBox = new THREE.Box3().setFromObject(model);
                 const floorY = glbRoomModel ? new THREE.Box3().setFromObject(glbRoomModel).min.y : 0;
                 
-                // 바닥 레벨에 정확히 맞추기 위한 자동 계산
                 const yDelta = modelBox.min.y - floorY;
                 const manualOffset = furnitureOffsets[fileName] || 0.0;
                 
@@ -1319,12 +1149,6 @@
                 detailCamera.aspect = container.clientWidth / container.clientHeight;
                 detailCamera.updateProjectionMatrix();
                 detailRenderer.setSize(container.clientWidth, container.clientHeight);
-            }
-            if(mapRenderer && mapCamera) {
-                const container = document.getElementById('mapping-canvas-container');
-                mapCamera.aspect = container.clientWidth / container.clientHeight;
-                mapCamera.updateProjectionMatrix();
-                mapRenderer.setSize(container.clientWidth, container.clientHeight);
             }
             if(intRenderer && intCamera) {
                 const container = document.getElementById('interior-canvas-container');
