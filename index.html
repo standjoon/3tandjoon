@@ -280,7 +280,7 @@
             <!-- 캔버스 영역 및 가구 머리 위 플로팅 컨트롤러 오버레이 -->
             <div class="flex-1 relative bg-zinc-950 overflow-hidden" id="interior-canvas-container">
                 <div class="absolute top-4 left-4 z-10 bg-zinc-900/80 backdrop-blur-md px-4 py-2 rounded-xl border border-zinc-800 text-xs text-zinc-400 pointer-events-none">
-                    <span>💡 가구를 클릭하면 머리 위에 컨트롤러가 뜹니다. 우측 하단에서 햇빛 각도/위치를 조절하세요.</span>
+                    <span>💡 가구를 누른 채 끌어서 옮기세요. 빈 공간을 끌면 시점이 돌아갑니다.</span>
                 </div>
 
                 <!-- 💡 우측 하단 채광 제어 컨트롤러 -->
@@ -338,12 +338,6 @@
                         <button onclick="deselectFurniture()" class="text-[10px] text-zinc-400 hover:text-zinc-700 font-bold px-1">✕</button>
                     </div>
                     <div class="space-y-2">
-                        <div class="grid grid-cols-2 gap-1">
-                            <button onclick="moveSelectedFurniture('IN')" class="py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded text-[10px] font-bold transition">⬆ 안쪽</button>
-                            <button onclick="moveSelectedFurniture('OUT')" class="py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded text-[10px] font-bold transition">⬇ 바깥쪽</button>
-                            <button onclick="moveSelectedFurniture('LEFT')" class="py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded text-[10px] font-bold transition">⬅ 왼쪽</button>
-                            <button onclick="moveSelectedFurniture('RIGHT')" class="py-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded text-[10px] font-bold transition">➡ 오른쪽</button>
-                        </div>
                         <button onclick="rotateSelectedFurniture()" class="w-full py-1.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold rounded text-[10px] transition shadow-sm">
                             🔄 90° 회전
                         </button>
@@ -725,9 +719,6 @@
                 }
             );
 
-            let isDragging = false;
-            let startMouse = { x: 0, y: 0 };
-            let isCamDrag = false, prevMouse = {x:0, y:0};
             let theta = Math.PI/4, phi = Math.PI/4, radius = 8;
 
             function updateCam() {
@@ -738,51 +729,88 @@
             }
             updateCam();
 
-            canvasWrapper.onmousedown = e => { 
-                isCamDrag = true; 
-                prevMouse = {x: e.clientX, y: e.clientY}; 
-                startMouse = {x: e.clientX, y: e.clientY}; 
-                isDragging = false; 
-            };
+            const canvas = intRenderer.domElement;
+            canvas.style.touchAction = 'none';
+            const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0));
+            const dragPoint = new THREE.Vector3();
+            let gesture = null;
 
-            window.onmousemove = e => {
-                if (Math.abs(e.clientX - startMouse.x) > 3 || Math.abs(e.clientY - startMouse.y) > 3) {
-                    isDragging = true;
+            function updatePointerRay(event) {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                intCamera.updateMatrixWorld();
+                raycaster.setFromCamera(mouse, intCamera);
+            }
+
+            canvas.addEventListener('pointerdown', event => {
+                if (gesture || event.button !== 0 || currentActivePage !== 'interior') return;
+                updatePointerRay(event);
+                const models = placedFurnitureList.map(item => item.model);
+                const [hit] = raycaster.intersectObjects(models, true);
+                let furniture;
+                for (let object = hit?.object; object && !furniture; object = object.parent) {
+                    furniture = placedFurnitureList.find(item => item.model === object);
                 }
-                if (!isCamDrag || currentActivePage !== 'interior') return;
-                theta -= (e.clientX - prevMouse.x) * 0.008;
-                phi = Math.max(0.1, Math.min(Math.PI/2 - 0.05, phi - (e.clientY - prevMouse.y) * 0.008));
+
+                gesture = {
+                    pointerId: event.pointerId,
+                    furniture,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    lastX: event.clientX,
+                    lastY: event.clientY,
+                    moved: false
+                };
+                if (furniture) {
+                    // Project onto the horizontal plane through the grabbed point.
+                    dragPlane.constant = -hit.point.y;
+                    gesture.offsetX = furniture.model.position.x - hit.point.x;
+                    gesture.offsetZ = furniture.model.position.z - hit.point.z;
+                }
+                canvas.setPointerCapture(event.pointerId);
+            });
+
+            canvas.addEventListener('pointermove', event => {
+                if (gesture?.pointerId !== event.pointerId || currentActivePage !== 'interior') return;
+                if (!gesture.moved) {
+                    if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) < 4) return;
+                    gesture.moved = true;
+                    if (gesture.furniture) selectFurniture(gesture.furniture.id);
+                }
+
+                if (gesture.furniture) {
+                    if (!placedFurnitureList.includes(gesture.furniture)) return;
+                    updatePointerRay(event);
+                    if (!raycaster.ray.intersectPlane(dragPlane, dragPoint)) return;
+                    const position = gesture.furniture.model.position;
+                    position.x = THREE.MathUtils.clamp(dragPoint.x + gesture.offsetX, roomBounds.minX, roomBounds.maxX);
+                    position.z = THREE.MathUtils.clamp(dragPoint.z + gesture.offsetZ, roomBounds.minZ, roomBounds.maxZ);
+                    updateFloatingGizmoPosition();
+                    return;
+                }
+
+                theta -= (event.clientX - gesture.lastX) * 0.008;
+                phi = Math.max(0.1, Math.min(Math.PI / 2 - 0.05, phi - (event.clientY - gesture.lastY) * 0.008));
                 updateCam();
-                prevMouse = {x: e.clientX, y: e.clientY};
-            };
+                gesture.lastX = event.clientX;
+                gesture.lastY = event.clientY;
+            });
 
-            window.onmouseup = e => {
-                isCamDrag = false;
-                if (!isDragging) {
-                    const rect = canvasWrapper.getBoundingClientRect();
-                    mouse.x = ((e.clientX - rect.left) / canvasWrapper.clientWidth) * 2 - 1;
-                    mouse.y = -((e.clientY - rect.top) / canvasWrapper.clientHeight) * 2 + 1;
+            canvas.addEventListener('pointerup', event => {
+                if (gesture?.pointerId !== event.pointerId) return;
+                const { furniture, moved } = gesture;
+                gesture = null;
+                if (moved || currentActivePage !== 'interior') return;
+                if (furniture) selectFurniture(furniture.id);
+                else deselectFurniture();
+            });
 
-                    raycaster.setFromCamera(mouse, intCamera);
-                    const furnitureObjects = placedFurnitureList.map(item => item.model);
-                    const intersects = raycaster.intersectObjects(furnitureObjects, true);
-
-                    if (intersects.length > 0) {
-                        let hitObj = intersects[0].object;
-                        let matchedFurniture = null;
-                        while (hitObj) {
-                            matchedFurniture = placedFurnitureList.find(item => item.model === hitObj);
-                            if (matchedFurniture) break;
-                            hitObj = hitObj.parent;
-                        }
-                        if (matchedFurniture) {
-                            selectFurniture(matchedFurniture.id);
-                        }
-                    } else {
-                        deselectFurniture();
-                    }
-                }
-            };
+            function cancelGesture(event) {
+                if (gesture?.pointerId === event.pointerId) gesture = null;
+            }
+            canvas.addEventListener('pointercancel', cancelGesture);
+            canvas.addEventListener('lostpointercapture', cancelGesture);
 
             function animateInt() {
                 intAnimId = requestAnimationFrame(animateInt);
@@ -1111,21 +1139,6 @@
                 `;
             });
             listContainer.innerHTML = html;
-        }
-
-        function moveSelectedFurniture(direction) {
-            if (!selectedFurniture) return;
-            const step = 0.3; 
-            const model = selectedFurniture.model;
-
-            if (direction === 'IN') model.position.z -= step;
-            if (direction === 'OUT') model.position.z += step;
-            if (direction === 'LEFT') model.position.x -= step;
-            if (direction === 'RIGHT') model.position.x += step;
-
-            model.position.x = Math.max(roomBounds.minX, Math.min(roomBounds.maxX, model.position.x));
-            model.position.z = Math.max(roomBounds.minZ, Math.min(roomBounds.maxZ, model.position.z));
-            updateFloatingGizmoPosition();
         }
 
         function rotateSelectedFurniture() {
